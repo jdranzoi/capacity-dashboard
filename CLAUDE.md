@@ -140,7 +140,7 @@ Never hard-code a snapshot ID.
 
 **Population:** every capacity KPI covers the people with a `fact_capacity` row for the snapshot month (in-scope roles, no contractors — D-028, D-032). `getMonthFactBundle` applies it to plans, worklogs and PTO. Project views read `fact_worklogs` directly and keep contractor hours.
 
-**Code:** `lib/domain/workload-metrics.ts` (formulas), `lib/domain/pto-by-day.ts` (PTO per day), `lib/overview/elapsed-net-weekdays.ts` (elapsed weekdays − holidays − PTO), `lib/overview/load-weekly-overview.ts`, `lib/overview/prorate-to-weeks.ts`, `components/overview/weekly-headline-section.tsx`.
+**Code:** `lib/domain/workload-metrics.ts` (formulas), `mv_person_day` via `lib/data/load-month-fact-bundle.ts` (PTO per day), `lib/overview/elapsed-net-weekdays.ts` (elapsed weekdays − holidays − PTO), `lib/overview/load-weekly-overview.ts`, `lib/overview/prorate-to-weeks.ts`, `components/overview/weekly-headline-section.tsx`.
 
 The overview shows one card per **ISO week** (Monday start) that overlaps the **reference month**. Each card lists, in order:
 
@@ -148,7 +148,7 @@ The overview shows one card per **ISO week** (Monday start) that overlaps the **
 |-----|-------------|--------|
 | Net capacity | `fact_capacity` | Latest `sync_snapshot` row; filter `month_date` to the month; sum `net_capacity_hours` by `person_id` (add across `source` if multiple rows per person). **Prorate** the org total to the week: Mon–Fri count in (week `∩` month) / Mon–Fri count in full month. |
 | Planned | `fact_plans` | Same `snapshot_id` and `month_date`. Delivery plans only (`DELIVERY_PLAN_FILTER`: no PTO, no PRE reservations). Sum `planned_hours` org-wide, same proration as net capacity. |
-| PTO | `fact_worklogs` + `fact_pto_plan` | `ptoHoursByPersonDay` (D-030): HR worklogs before the snapshot day, HR plan items from that day on; working days of the person's zone only; capped at 8h per day. Bucketed by date to the ISO week. The month total equals `sum(fact_capacity.pto_hours)`. |
+| PTO | `mv_person_day` (capacity-mcp migration 035) | D-030, computed in the view: HR worklogs before the latest sync day, HR plan items (`fact_pto_plan`, recurrence expanded) from that day on; working days of the person's zone inside the employed span only; capped at 8h per day. Bucketed by date to the ISO week. The month total equals `sum(fact_capacity.pto_hours)`. |
 | Billable / Logged | `fact_worklogs` | Non-`is_pto` rows: `billable_seconds` / `logged_seconds` to hours. Uses the MTD/sync worklog date cap below. |
 
 **Weekly detail table — Utilization (derived row):** Org-level **logged utilization vs prorated net capacity** for each ISO week and for the MTD totals column. **Billable** is not used here — billable vs logged is **efficiency** (`billableVersusLoggedEfficiencyPct`), not utilization.

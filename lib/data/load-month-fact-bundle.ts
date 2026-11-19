@@ -7,11 +7,6 @@ import {
   CACHE_TAG_MONTH_FACTS,
   cacheTagSnapshot,
 } from '@/lib/data/cache-tags'
-import {
-  ptoHoursByPersonDay,
-  type PtoDayRow,
-  type PtoPlanItem,
-} from '@/lib/domain/pto-by-day'
 import { createServiceClientCached } from '@/lib/supabase/server'
 
 const PAGE = 1000
@@ -40,10 +35,17 @@ export type MonthFactWorklogRow = {
   is_commercial: boolean
 }
 
-type PtoWorklogRow = {
+/** PTO hours of one person on one working day (D-030). */
+export type PtoDayRow = {
   person_id: string
-  log_date: string
-  logged_seconds: number
+  date: string
+  hours: number
+}
+
+type PersonDayPtoRow = {
+  person_id: string
+  day: string
+  pto_hours: number
 }
 
 export type MonthFactHolidayRow = {
@@ -64,8 +66,10 @@ export type MonthFactBundle = {
   /** Non-PTO worklogs for the whole calendar month. */
   worklogs: MonthFactWorklogRow[]
   /**
-   * PTO hours per working day (`ptoHoursByPersonDay`): logged before the snapshot
-   * day, planned from it on. Sums to `fact_capacity.pto_hours` per person.
+   * PTO hours per working day from `mv_person_day` (capacity-mcp migration 035):
+   * logged before the latest sync day, planned from it on, on working days of the
+   * person's zone inside the employed span, capped at 8 h. Sums to
+   * `fact_capacity.pto_hours` per person.
    */
   ptoDays: PtoDayRow[]
   holidays: MonthFactHolidayRow[]
@@ -91,8 +95,7 @@ async function loadMonthFactBundleCached(
 
   const supabase = createServiceClientCached()
 
-  const [snapRes, capRes, planRes, wlRes, ptoWlRes, ptoPlanRes, holidayRes] = await Promise.all([
-    supabase.from('sync_snapshot').select('created_at').eq('id', snapshotId).maybeSingle(),
+  const [capRes, planRes, wlRes, ptoRes, holidayRes] = await Promise.all([
     pagedQuery<MonthFactCapacityRow>(async (from) =>
       supabase
         .from('fact_capacity')
@@ -122,23 +125,15 @@ async function loadMonthFactBundleCached(
         .order('id')
         .range(from, from + PAGE - 1)
     ),
-    pagedQuery<PtoWorklogRow>(async (from) =>
+    pagedQuery<PersonDayPtoRow>(async (from) =>
       supabase
-        .from('fact_worklogs')
-        .select('person_id, log_date, logged_seconds')
-        .eq('is_pto', true)
-        .gte('log_date', monthStartStr)
-        .lte('log_date', monthEndStr)
-        .order('id')
-        .range(from, from + PAGE - 1)
-    ),
-    pagedQuery<PtoPlanItem>(async (from) =>
-      supabase
-        .from('fact_pto_plan')
-        .select('person_id, start_date, end_date, hours_per_day, rule, recurrence_end_date')
-        .eq('snapshot_id', snapshotId)
-        .lte('start_date', monthEndStr)
-        .order('id')
+        .from('mv_person_day')
+        .select('person_id, day, pto_hours')
+        .gt('pto_hours', 0)
+        .gte('day', monthStartStr)
+        .lte('day', monthEndStr)
+        .order('person_id')
+        .order('day')
         .range(from, from + PAGE - 1)
     ),
     pagedQuery<MonthFactHolidayRow>(async (from) =>
@@ -152,9 +147,6 @@ async function loadMonthFactBundleCached(
     ),
   ])
 
-  if (snapRes.error || !snapRes.data?.created_at) {
-    return { data: null, error: `sync_snapshot: ${snapRes.error?.message ?? 'snapshot not found'}` }
-  }
   if (capRes.error) {
     return { data: null, error: `fact_capacity: ${capRes.error}` }
   }
@@ -164,40 +156,17 @@ async function loadMonthFactBundleCached(
   if (wlRes.error) {
     return { data: null, error: `fact_worklogs: ${wlRes.error}` }
   }
-  if (ptoWlRes.error) {
-    return { data: null, error: `fact_worklogs (PTO): ${ptoWlRes.error}` }
-  }
-  if (ptoPlanRes.error) {
-    return { data: null, error: `fact_pto_plan: ${ptoPlanRes.error}` }
+  if (ptoRes.error) {
+    return { data: null, error: `mv_person_day: ${ptoRes.error}` }
   }
   if (holidayRes.error) {
     return { data: null, error: `dim_holiday: ${holidayRes.error}` }
   }
 
   const population = new Set(capRes.rows.map((r) => r.person_id))
-  const zoneIdByPerson = new Map(capRes.rows.map((r) => [r.person_id, r.zone_id]))
-  const holidaysByZone = new Map<string, Set<string>>()
-  for (const { zone_id, date } of holidayRes.rows) {
-    let set = holidaysByZone.get(zone_id)
-    if (!set) {
-      set = new Set()
-      holidaysByZone.set(zone_id, set)
-    }
-    set.add(date)
-  }
-
-  // The sync splits logged vs planned PTO at its own run date (UTC).
-  const cutoffDate = snapRes.data.created_at.slice(0, 10)
-  const ptoDays = ptoHoursByPersonDay({
-    monthStart: monthStartStr,
-    monthEnd: monthEndStr,
-    cutoffDate,
-    personIds: population,
-    zoneIdByPerson,
-    holidaysByZone,
-    loggedPto: ptoWlRes.rows,
-    plannedPto: ptoPlanRes.rows,
-  })
+  const ptoDays: PtoDayRow[] = ptoRes.rows
+    .filter((r) => population.has(r.person_id))
+    .map((r) => ({ person_id: r.person_id, date: r.day, hours: Number(r.pto_hours) }))
 
   return {
     data: {

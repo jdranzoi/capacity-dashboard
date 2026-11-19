@@ -27,7 +27,8 @@ const DEFAULT_PAGE_SIZE = 15
 
 export type InteractiveDataTableProps<T> = {
   data: T[]
-  columns: ColumnDef<T, unknown>[]
+  /** `any` value type: TanStack's pattern for column lists whose columns hold different value types. */
+  columns: ColumnDef<T, any>[]
   getRowId: (row: T) => string
   /**
    * Nested rows (e.g. people of a role). Cells toggle them with `row.getToggleExpandedHandler()`;

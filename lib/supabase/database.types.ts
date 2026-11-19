@@ -463,6 +463,13 @@ export type Database = {
             referencedRelation: "sync_snapshot"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "fact_bench_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "v_month_snapshot"
+            referencedColumns: ["snapshot_id"]
+          },
         ]
       }
       fact_capacity: {
@@ -540,6 +547,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "fact_capacity_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "v_month_snapshot"
+            referencedColumns: ["snapshot_id"]
+          },
+          {
             foreignKeyName: "fact_capacity_zone_id_fkey"
             columns: ["zone_id"]
             isOneToOne: false
@@ -610,6 +624,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "sync_snapshot"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fact_demand_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "v_month_snapshot"
+            referencedColumns: ["snapshot_id"]
           },
         ]
       }
@@ -683,6 +704,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "sync_snapshot"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fact_fragmentation_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "v_month_snapshot"
+            referencedColumns: ["snapshot_id"]
           },
         ]
       }
@@ -807,6 +835,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "sync_snapshot"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fact_month_ops_source_capacity_snapshot_id_fkey"
+            columns: ["source_capacity_snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "v_month_snapshot"
+            referencedColumns: ["snapshot_id"]
           },
           {
             foreignKeyName: "fact_month_ops_zone_id_fkey"
@@ -934,6 +969,13 @@ export type Database = {
             referencedRelation: "sync_snapshot"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "fact_plans_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "v_month_snapshot"
+            referencedColumns: ["snapshot_id"]
+          },
         ]
       }
       fact_project_actuals: {
@@ -978,6 +1020,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "sync_snapshot"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fact_project_actuals_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "v_month_snapshot"
+            referencedColumns: ["snapshot_id"]
           },
         ]
       }
@@ -1035,6 +1084,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "sync_snapshot"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fact_pto_plan_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "v_month_snapshot"
+            referencedColumns: ["snapshot_id"]
           },
         ]
       }
@@ -1104,6 +1160,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      kpi_config: {
+        Row: {
+          description: string | null
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          description?: string | null
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          description?: string | null
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
+      mcp_access: {
+        Row: {
+          app_role: string
+          scope: string
+          tool: string
+          updated_at: string
+        }
+        Insert: {
+          app_role: string
+          scope: string
+          tool: string
+          updated_at?: string
+        }
+        Update: {
+          app_role?: string
+          scope?: string
+          tool?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       sync_config: {
         Row: {
@@ -1178,7 +1276,6 @@ export type Database = {
         Row: {
           created_at: string | null
           id: string
-          is_merged: boolean
           period_month: string
           sync_log_id: string | null
           taken_at: string
@@ -1186,7 +1283,6 @@ export type Database = {
         Insert: {
           created_at?: string | null
           id?: string
-          is_merged?: boolean
           period_month: string
           sync_log_id?: string | null
           taken_at?: string
@@ -1194,7 +1290,6 @@ export type Database = {
         Update: {
           created_at?: string | null
           id?: string
-          is_merged?: boolean
           period_month?: string
           sync_log_id?: string | null
           taken_at?: string
@@ -1211,11 +1306,113 @@ export type Database = {
       }
     }
     Views: {
+      mv_person_day: {
+        Row: {
+          commercial_logged_hours: number | null
+          day: string | null
+          logged_hours: number | null
+          month_date: string | null
+          person_id: string | null
+          pto_basis: string | null
+          pto_hours: number | null
+        }
+        Relationships: []
+      }
+      mv_person_project_month: {
+        Row: {
+          billable_hours: number | null
+          commercial_logged_hours: number | null
+          in_population: boolean | null
+          is_contractor: boolean | null
+          issue_id: string | null
+          last_log_date: string | null
+          logged_hours: number | null
+          month_date: string | null
+          person_id: string | null
+          planned_hours: number | null
+          project_id: string | null
+          reserved_hours: number | null
+          role_id: string | null
+        }
+        Relationships: []
+      }
       v_dashboard_month_options: {
         Row: {
           month_date: string | null
           snapshot_id: string | null
           sync_created_at: string | null
+        }
+        Relationships: []
+      }
+      v_fragmentation_month: {
+        Row: {
+          basis: string | null
+          build_count: number | null
+          build_projects: string[] | null
+          flag_reason: string | null
+          month_date: string | null
+          person_id: string | null
+          person_name: string | null
+          role_id: string | null
+          role_key: string | null
+          role_label: string | null
+          severity: string | null
+          support_count: number | null
+          support_projects: string[] | null
+          total_count: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fact_fragmentation_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "dim_person"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fact_fragmentation_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "dim_role"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_month_snapshot: {
+        Row: {
+          month_date: string | null
+          snapshot_day: string | null
+          snapshot_id: string | null
+          taken_at: string | null
+        }
+        Relationships: []
+      }
+      v_person_month: {
+        Row: {
+          basis: string | null
+          commercial_logged_hours: number | null
+          elapsed_capacity_hours: number | null
+          employed_from: string | null
+          employed_through: string | null
+          free_hours: number | null
+          holidays: number | null
+          is_bench: boolean | null
+          logged_hours: number | null
+          month_date: string | null
+          net_capacity_hours: number | null
+          non_commercial_logged_hours: number | null
+          person_id: string | null
+          person_name: string | null
+          planned_hours: number | null
+          pto_hours: number | null
+          reserved_hours: number | null
+          role_id: string | null
+          role_key: string | null
+          role_label: string | null
+          snapshot_id: string | null
+          total_working_days: number | null
+          zone_id: string | null
+          zone_key: string | null
         }
         Relationships: []
       }
@@ -1235,8 +1432,83 @@ export type Database = {
           },
         ]
       }
+      v_project_month: {
+        Row: {
+          billable_hours: number | null
+          budget_hours: number | null
+          contractor_logged_hours: number | null
+          contractor_planned_hours: number | null
+          end_date: string | null
+          is_commercial: boolean | null
+          lifetime_logged_hours: number | null
+          logged_hours: number | null
+          month_date: string | null
+          people_logged: number | null
+          people_planned: number | null
+          planned_hours: number | null
+          project_id: string | null
+          project_key: string | null
+          project_name: string | null
+          project_type: string | null
+          project_type_label: string | null
+          projected_hours_at_completion: number | null
+          reserved_hours: number | null
+          start_date: string | null
+          status: string | null
+          target_release_date: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dim_project_project_type_fkey"
+            columns: ["project_type"]
+            isOneToOne: false
+            referencedRelation: "dim_project_type"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
+      v_role_month_demand: {
+        Row: {
+          demand_kind: string | null
+          issue_id: string | null
+          issue_key: string | null
+          issue_summary: string | null
+          month_date: string | null
+          planned_hours: number | null
+          project_id: string | null
+          project_key: string | null
+          project_name: string | null
+          role_id: string | null
+          role_key: string | null
+          role_label: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fact_demand_issue_id_fkey"
+            columns: ["issue_id"]
+            isOneToOne: false
+            referencedRelation: "dim_issue"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fact_demand_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "dim_project"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fact_demand_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "dim_role"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
+      refresh_kpi_views: { Args: never; Returns: undefined }
       resolve_capacity_snapshot_for_month: {
         Args: { p_month: string }
         Returns: string
