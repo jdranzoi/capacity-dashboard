@@ -2,14 +2,18 @@
 
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
+import { safeNextPath } from '@/lib/auth/safe-next-path'
 
 export default function LoginPage() {
   async function signInWithGoogle() {
     const supabase = createClient()
+    const next = safeNextPath(new URLSearchParams(window.location.search).get('next'))
+    const callback = new URL('/auth/callback', window.location.origin)
+    if (next !== '/') callback.searchParams.set('next', next)
     await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: callback.toString(),
       },
     })
   }
