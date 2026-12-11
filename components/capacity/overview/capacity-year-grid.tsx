@@ -4,6 +4,7 @@ import { cva } from 'class-variance-authority'
 import { Check, ChevronDown, ChevronRight, Copy, Download, Link2, Sheet } from 'lucide-react'
 import { Fragment, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 
+import { CapacityYearPtoExclusionsTip } from '@/components/capacity/overview/capacity-year-pto-exclusions-tip'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -13,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { SegmentedControl } from '@/components/ui/segmented-control'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import {
   capacityYearGridToCsv,
   capacityYearGridToHtml,
@@ -228,7 +230,11 @@ function GridValueCells({
         value == null && 'text-muted-foreground'
       )}
     >
-      {link && value != null && columns[i].monthKey && link.months.has(columns[i].monthKey) ? (
+      {row.excludedPto?.[i]?.length ? (
+        <CapacityYearPtoExclusionsTip items={row.excludedPto[i]} periodLabel={columns[i].label}>
+          {formatGridValue(row.kind, value)}
+        </CapacityYearPtoExclusionsTip>
+      ) : link && value != null && columns[i].monthKey && link.months.has(columns[i].monthKey) ? (
         <a
           href={link.href(columns[i].monthKey)}
           target="_blank"
@@ -322,7 +328,8 @@ export function CapacityYearGridSection({
           <p className="mt-0.5 text-[0.7rem] text-muted-foreground">
             Quarters and year: hours are totals, headcount is the monthly average, ratios use
             summed hours. Plan months show the latest snapshot&apos;s capacity, delivery plans and
-            PTO; logged figures cover synced months only.
+            PTO; logged figures cover synced months only. Underlined PTO values list the logged
+            PTO they leave out.
           </p>
           {/* Line kept for every year so switching tabs does not move the table. */}
           <p className="mt-0.5 min-h-4 text-[0.7rem] text-muted-foreground">
@@ -345,51 +352,53 @@ export function CapacityYearGridSection({
         </div>
       </div>
 
-      <div className={cn(DASHBOARD_SURFACE, 'overflow-x-auto')}>
-        {/* Fixed layout and widths: the columns do not resize between years. */}
-        <table
-          className="w-full min-w-[98rem] table-fixed border-collapse text-xs"
-          data-slot="capacity-year-grid-table"
-        >
-          <colgroup>
-            <col className="w-52" />
-            {grid.columns.map((column) => (
-              <col key={column.key} className="w-20" />
-            ))}
-          </colgroup>
-          <thead>
-            <tr className="border-b border-border text-muted-foreground">
-              <th scope="col" className={cn(labelCellVariants(), 'font-medium')}>
-                <span className="sr-only">Metric</span>
-              </th>
-              {grid.columns.map((column, i) => (
-                <th
-                  key={column.key}
-                  scope="col"
-                  className={cn(
-                    cellVariants({ column: column.kind, separated: separators[i] }),
-                    'font-medium'
-                  )}
-                >
-                  <span className="block">{column.label}</span>
-                  {/* Second line always present so the header height is the same for every year. */}
-                  <span className="block min-h-4 text-[0.65rem] font-normal">
-                    {columnNote(column)}
-                  </span>
-                </th>
+      <TooltipProvider>
+        <div className={cn(DASHBOARD_SURFACE, 'overflow-x-auto')}>
+          {/* Fixed layout and widths: the columns do not resize between years. */}
+          <table
+            className="w-full min-w-[98rem] table-fixed border-collapse text-xs"
+            data-slot="capacity-year-grid-table"
+          >
+            <colgroup>
+              <col className="w-52" />
+              {grid.columns.map((column) => (
+                <col key={column.key} className="w-20" />
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {grid.rows.map((row, rowIndex) => renderRow(row, 0, dividerRows.has(rowIndex)))}
-          </tbody>
-          {grid.contractorRows.length > 0 ? (
-            <tbody data-slot="capacity-year-grid-contractors">
-              {grid.contractorRows.map((row) => renderRow(row, 0, true))}
+            </colgroup>
+            <thead>
+              <tr className="border-b border-border text-muted-foreground">
+                <th scope="col" className={cn(labelCellVariants(), 'font-medium')}>
+                  <span className="sr-only">Metric</span>
+                </th>
+                {grid.columns.map((column, i) => (
+                  <th
+                    key={column.key}
+                    scope="col"
+                    className={cn(
+                      cellVariants({ column: column.kind, separated: separators[i] }),
+                      'font-medium'
+                    )}
+                  >
+                    <span className="block">{column.label}</span>
+                    {/* Second line always present so the header height is the same for every year. */}
+                    <span className="block min-h-4 text-[0.65rem] font-normal">
+                      {columnNote(column)}
+                    </span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {grid.rows.map((row, rowIndex) => renderRow(row, 0, dividerRows.has(rowIndex)))}
             </tbody>
-          ) : null}
-        </table>
-      </div>
+            {grid.contractorRows.length > 0 ? (
+              <tbody data-slot="capacity-year-grid-contractors">
+                {grid.contractorRows.map((row) => renderRow(row, 0, true))}
+              </tbody>
+            ) : null}
+          </table>
+        </div>
+      </TooltipProvider>
     </section>
   )
 

@@ -6,6 +6,7 @@ import type {
 } from '@/lib/capacity/overview/load-capacity-year-facts'
 import { buildCapacityYearGrid } from '@/lib/capacity/overview/build-capacity-year-grid'
 import type { ContractorMonthHoursRow } from '@/lib/capacity/overview/load-contractor-month-hours'
+import type { PtoExclusionRow } from '@/lib/capacity/overview/load-pto-exclusions'
 import {
   bucketMonthOpsByYear,
   monthIndexOf,
@@ -151,6 +152,7 @@ export function buildCapacityYear(
   projectTypes: readonly ProjectTypeOption[],
   planOps: CapacityYearOpsRow[],
   contractorHours: ContractorMonthHoursRow[],
+  ptoExclusions: PtoExclusionRow[],
   now: Date = new Date()
 ): CapacityYearPayload | null {
   if (facts.ops.length === 0) return null
@@ -227,6 +229,7 @@ export function buildCapacityYear(
           planOps: planOps.filter((row) => yearOf(row.month_date) === year),
           projects: facts.projects.filter((row) => yearOf(row.month_date) === year),
           contractorHours: contractorHours.filter((row) => yearOf(row.month_date) === year),
+          ptoExclusions: ptoExclusions.filter((row) => yearOf(row.month_date) === year),
           roles: facts.roles,
           projectTypes,
           currentYear,

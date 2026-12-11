@@ -4,6 +4,7 @@ import { buildCapacityYear } from '@/lib/capacity/overview/build-capacity-year'
 import { loadCapacityPlanMonths } from '@/lib/capacity/overview/load-capacity-plan-months'
 import { loadCapacityYearFacts } from '@/lib/capacity/overview/load-capacity-year-facts'
 import { loadContractorMonthHours } from '@/lib/capacity/overview/load-contractor-month-hours'
+import { loadPtoExclusions } from '@/lib/capacity/overview/load-pto-exclusions'
 import type { CapacityYearPayload } from '@/lib/capacity/overview/capacity-year-types'
 import { getLatestSyncSnapshot } from '@/lib/data/latest-sync-snapshot'
 import { loadProjectTypes } from '@/lib/data/load-project-types'
@@ -49,11 +50,12 @@ export async function loadCapacityYear(now: Date = new Date()): Promise<{
     for (const month of planMonths) snapshotByMonth[format(month, 'yyyy-MM-dd')] = snapshot.id
   }
 
-  const [plan, contractors] = await Promise.all([
+  const [plan, contractors, ptoExclusions] = await Promise.all([
     snapshot
       ? loadCapacityPlanMonths({ snapshotId: snapshot.id, ...range })
       : Promise.resolve({ rows: [], error: null }),
     loadContractorMonthHours(snapshotByMonth),
+    loadPtoExclusions(facts.data.snapshotByMonth),
   ])
   if (plan.error) {
     return { data: null, error: plan.error }
@@ -61,8 +63,18 @@ export async function loadCapacityYear(now: Date = new Date()): Promise<{
   if (contractors.error) {
     return { data: null, error: contractors.error }
   }
+  if (ptoExclusions.error) {
+    return { data: null, error: ptoExclusions.error }
+  }
   return {
-    data: buildCapacityYear(facts.data, projectTypes.types, plan.rows, contractors.rows, now),
+    data: buildCapacityYear(
+      facts.data,
+      projectTypes.types,
+      plan.rows,
+      contractors.rows,
+      ptoExclusions.rows,
+      now
+    ),
     error: null,
   }
 }

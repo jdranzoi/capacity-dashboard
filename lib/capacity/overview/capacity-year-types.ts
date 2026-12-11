@@ -1,3 +1,5 @@
+import type { PtoExclusionReason } from '@/lib/domain/pto-exclusions'
+
 export const CAPACITY_YEAR_KPI_KEYS = [
   'netCapacityHours',
   'headcount',
@@ -79,6 +81,15 @@ export type CapacityYearGridColumn = {
   monthKey: string | null
 }
 
+/** Logged PTO hours of one person-day that the PTO figure leaves out, and why. */
+export type CapacityYearPtoExclusion = {
+  personName: string
+  /** `YYYY-MM-DD`. */
+  date: string
+  hours: number
+  reason: PtoExclusionReason
+}
+
 export type CapacityYearGridRow = {
   /** Row key; breakdown rows use `<parent key>:<role or project type key>`. */
   key: string
@@ -90,6 +101,8 @@ export type CapacityYearGridRow = {
   breakdown?: { label: string; rows: CapacityYearGridRow[] }
   /** Grouping row without values of its own: its cells show this note instead. */
   note?: string
+  /** PTO rows only: per column, the logged PTO hours not counted in that period. */
+  excludedPto?: CapacityYearPtoExclusion[][]
 }
 
 export type CapacityYearGrid = {

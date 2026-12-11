@@ -6,6 +6,7 @@ import type {
   CapacityYearRoleRow,
 } from '@/lib/capacity/overview/load-capacity-year-facts'
 import type { ContractorMonthHoursRow } from '@/lib/capacity/overview/load-contractor-month-hours'
+import type { PtoExclusionRow } from '@/lib/capacity/overview/load-pto-exclusions'
 import {
   bucketMonthOpsByYear,
   emptyMonthOpsYear,
@@ -19,6 +20,7 @@ import {
   type CapacityYearGridRow,
   type CapacityYearGridRowKey,
   type CapacityYearKpiKind,
+  type CapacityYearPtoExclusion,
 } from '@/lib/capacity/overview/capacity-year-types'
 import {
   COMMERCIAL_UTILIZATION_KPI,
@@ -55,6 +57,7 @@ const ROLE_BREAKDOWN_ROWS = new Set<CapacityYearGridRowKey>([
   'headcount',
   'netCapacityHours',
   'plannedHours',
+  'ptoHours',
   'loggedHours',
   'plannedUtilizationPct',
   'utilizationPct',
@@ -278,6 +281,23 @@ function buildContractorRows(params: {
   ]
 }
 
+/** Per column, the exclusions of the period's months; undefined when there are none. */
+function excludedPtoByColumn(
+  items: PtoExclusionRow[]
+): CapacityYearPtoExclusion[][] | undefined {
+  if (items.length === 0) return undefined
+  return PERIODS.map((period) =>
+    items
+      .filter((item) => period.includes(monthIndexOf(item.month_date)))
+      .map((item) => ({
+        personName: item.person_name,
+        date: item.log_date,
+        hours: item.hours,
+        reason: item.reason,
+      }))
+  )
+}
+
 function hasAnyValue(values: (number | null)[]): boolean {
   return values.some((value) => value != null && value !== 0)
 }
@@ -298,6 +318,8 @@ export function buildCapacityYearGrid(params: {
   planOps: CapacityYearOpsRow[]
   projects: CapacityYearProjectRow[]
   contractorHours: ContractorMonthHoursRow[]
+  /** Logged PTO left out of synced months' PTO (D-030, D-034). */
+  ptoExclusions: PtoExclusionRow[]
   roles: CapacityYearRoleRow[]
   projectTypes: readonly ProjectTypeOption[]
   currentYear: number
@@ -337,6 +359,16 @@ export function buildCapacityYearGrid(params: {
     const entry = opsByRole.get(key)!
     return { key, label: entry.label, months: bucketMonthOpsByYear(entry.rows).get(year)! }
   })
+
+  // Plan months take PTO from Tempo plans. In the month in progress, PTO logged ahead of the
+  // sync day is replaced by its plan by design, so it is not listed as left out.
+  const ptoExclusions = params.ptoExclusions.filter((item) => {
+    const monthIndex = monthIndexOf(item.month_date)
+    if (monthIndex < 0 || monthIndex > 11 || isPlanMonth(monthIndex)) return false
+    return !(item.reason === 'plan_used' && isCurrentYear && monthIndex === throughMonthIndex)
+  })
+  const ptoExclusionRoleKey = (item: PtoExclusionRow) =>
+    (item.role_id && roleById.get(item.role_id)?.key) ?? UNASSIGNED_ROLE.key
 
   const typeByValue = new Map(projectTypes.map((type) => [type.value, type]))
   const typeHours = new Map<
@@ -418,6 +450,16 @@ export function buildCapacityYearGrid(params: {
         }))
         .filter((child) => hasAnyValue(child.values))
       if (children.length > 0) row.breakdown = { label: 'By project type', rows: children }
+    }
+
+    if (key === 'ptoHours') {
+      row.excludedPto = excludedPtoByColumn(ptoExclusions)
+      for (const child of row.breakdown?.rows ?? []) {
+        const roleKey = child.key.slice(key.length + 1)
+        child.excludedPto = excludedPtoByColumn(
+          ptoExclusions.filter((item) => ptoExclusionRoleKey(item) === roleKey)
+        )
+      }
     }
 
     return row
