@@ -14,6 +14,55 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_log: {
+        Row: {
+          action: string
+          app_role: string | null
+          args: Json | null
+          cache_hit: boolean | null
+          client_id: string | null
+          created_at: string
+          duration_ms: number | null
+          email: string | null
+          error: string | null
+          id: number
+          row_count: number | null
+          source: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          app_role?: string | null
+          args?: Json | null
+          cache_hit?: boolean | null
+          client_id?: string | null
+          created_at?: string
+          duration_ms?: number | null
+          email?: string | null
+          error?: string | null
+          id?: never
+          row_count?: number | null
+          source: string
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          app_role?: string | null
+          args?: Json | null
+          cache_hit?: boolean | null
+          client_id?: string | null
+          created_at?: string
+          duration_ms?: number | null
+          email?: string | null
+          error?: string | null
+          id?: never
+          row_count?: number | null
+          source?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       dim_holiday: {
         Row: {
           date: string
@@ -21,6 +70,7 @@ export type Database = {
           name: string
           zone_id: string
         }
+        ComputedFields: never
         Insert: {
           date: string
           id?: string
@@ -68,13 +118,14 @@ export type Database = {
           summary: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assignee_person_id?: string | null
           components?: string[]
           first_seen_at?: string
           fix_versions?: string[]
           id?: string
-          is_child?: boolean | null
+          is_child?: never
           issue_key: string
           issue_type: string
           jira_created_at?: string | null
@@ -98,7 +149,7 @@ export type Database = {
           first_seen_at?: string
           fix_versions?: string[]
           id?: string
-          is_child?: boolean | null
+          is_child?: never
           issue_key?: string
           issue_type?: string
           jira_created_at?: string | null
@@ -137,6 +188,7 @@ export type Database = {
         Row: {
           created_at: string | null
           deactivated_at: string | null
+          email: string | null
           hire_date: string | null
           id: string
           is_active: boolean
@@ -147,9 +199,11 @@ export type Database = {
           updated_at: string | null
           zone_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           deactivated_at?: string | null
+          email?: string | null
           hire_date?: string | null
           id?: string
           is_active?: boolean
@@ -163,6 +217,7 @@ export type Database = {
         Update: {
           created_at?: string | null
           deactivated_at?: string | null
+          email?: string | null
           hire_date?: string | null
           id?: string
           is_active?: boolean
@@ -199,6 +254,7 @@ export type Database = {
           person_id: string
           start_date: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_date: string
@@ -233,6 +289,7 @@ export type Database = {
           role_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           month_date: string
@@ -282,6 +339,7 @@ export type Database = {
           tech_stack: string[] | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           budget_hours?: number | null
           created_at?: string | null
@@ -333,6 +391,7 @@ export type Database = {
           key: string
           label: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           is_commercial?: boolean
@@ -357,6 +416,7 @@ export type Database = {
           priority: number
           tempo_team_id: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -384,6 +444,7 @@ export type Database = {
           key: string
           label: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -413,8 +474,9 @@ export type Database = {
           role_id: string | null
           snapshot_id: string
         }
+        ComputedFields: never
         Insert: {
-          availability_hours?: number | null
+          availability_hours?: never
           availability_pct?: number | null
           created_at?: string | null
           id?: string
@@ -428,7 +490,7 @@ export type Database = {
           snapshot_id: string
         }
         Update: {
-          availability_hours?: number | null
+          availability_hours?: never
           availability_pct?: number | null
           created_at?: string | null
           id?: string
@@ -467,6 +529,13 @@ export type Database = {
             foreignKeyName: "fact_bench_snapshot_id_fkey"
             columns: ["snapshot_id"]
             isOneToOne: false
+            referencedRelation: "v_current_snapshot"
+            referencedColumns: ["snapshot_id"]
+          },
+          {
+            foreignKeyName: "fact_bench_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
             referencedRelation: "v_month_snapshot"
             referencedColumns: ["snapshot_id"]
           },
@@ -490,6 +559,7 @@ export type Database = {
           total_working_days: number
           zone_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           employed_from?: string | null
@@ -550,6 +620,13 @@ export type Database = {
             foreignKeyName: "fact_capacity_snapshot_id_fkey"
             columns: ["snapshot_id"]
             isOneToOne: false
+            referencedRelation: "v_current_snapshot"
+            referencedColumns: ["snapshot_id"]
+          },
+          {
+            foreignKeyName: "fact_capacity_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
             referencedRelation: "v_month_snapshot"
             referencedColumns: ["snapshot_id"]
           },
@@ -574,6 +651,7 @@ export type Database = {
           role_id: string
           snapshot_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           demand_kind: string
@@ -629,6 +707,13 @@ export type Database = {
             foreignKeyName: "fact_demand_snapshot_id_fkey"
             columns: ["snapshot_id"]
             isOneToOne: false
+            referencedRelation: "v_current_snapshot"
+            referencedColumns: ["snapshot_id"]
+          },
+          {
+            foreignKeyName: "fact_demand_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
             referencedRelation: "v_month_snapshot"
             referencedColumns: ["snapshot_id"]
           },
@@ -651,6 +736,7 @@ export type Database = {
           support_projects: string[]
           total_count: number
         }
+        ComputedFields: never
         Insert: {
           build_count?: number
           build_projects?: string[]
@@ -709,6 +795,13 @@ export type Database = {
             foreignKeyName: "fact_fragmentation_snapshot_id_fkey"
             columns: ["snapshot_id"]
             isOneToOne: false
+            referencedRelation: "v_current_snapshot"
+            referencedColumns: ["snapshot_id"]
+          },
+          {
+            foreignKeyName: "fact_fragmentation_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
             referencedRelation: "v_month_snapshot"
             referencedColumns: ["snapshot_id"]
           },
@@ -725,6 +818,7 @@ export type Database = {
           person_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           billable_seconds?: number
           first_seen_at?: string
@@ -780,6 +874,7 @@ export type Database = {
           updated_at: string
           zone_id: string | null
         }
+        ComputedFields: never
         Insert: {
           commercial_logged_hours?: number
           elapsed_net_weekdays?: number
@@ -840,6 +935,13 @@ export type Database = {
             foreignKeyName: "fact_month_ops_source_capacity_snapshot_id_fkey"
             columns: ["source_capacity_snapshot_id"]
             isOneToOne: false
+            referencedRelation: "v_current_snapshot"
+            referencedColumns: ["snapshot_id"]
+          },
+          {
+            foreignKeyName: "fact_month_ops_source_capacity_snapshot_id_fkey"
+            columns: ["source_capacity_snapshot_id"]
+            isOneToOne: false
             referencedRelation: "v_month_snapshot"
             referencedColumns: ["snapshot_id"]
           },
@@ -862,6 +964,7 @@ export type Database = {
           project_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           logged_hours?: number
@@ -905,6 +1008,7 @@ export type Database = {
           role_id: string | null
           snapshot_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -973,6 +1077,13 @@ export type Database = {
             foreignKeyName: "fact_plans_snapshot_id_fkey"
             columns: ["snapshot_id"]
             isOneToOne: false
+            referencedRelation: "v_current_snapshot"
+            referencedColumns: ["snapshot_id"]
+          },
+          {
+            foreignKeyName: "fact_plans_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
             referencedRelation: "v_month_snapshot"
             referencedColumns: ["snapshot_id"]
           },
@@ -988,6 +1099,7 @@ export type Database = {
           project_id: string
           snapshot_id: string
         }
+        ComputedFields: never
         Insert: {
           billable_hours?: number
           created_at?: string | null
@@ -1025,6 +1137,13 @@ export type Database = {
             foreignKeyName: "fact_project_actuals_snapshot_id_fkey"
             columns: ["snapshot_id"]
             isOneToOne: false
+            referencedRelation: "v_current_snapshot"
+            referencedColumns: ["snapshot_id"]
+          },
+          {
+            foreignKeyName: "fact_project_actuals_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
             referencedRelation: "v_month_snapshot"
             referencedColumns: ["snapshot_id"]
           },
@@ -1044,6 +1163,7 @@ export type Database = {
           start_date: string
           tempo_plan_id: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_date: string
@@ -1089,6 +1209,13 @@ export type Database = {
             foreignKeyName: "fact_pto_plan_snapshot_id_fkey"
             columns: ["snapshot_id"]
             isOneToOne: false
+            referencedRelation: "v_current_snapshot"
+            referencedColumns: ["snapshot_id"]
+          },
+          {
+            foreignKeyName: "fact_pto_plan_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
             referencedRelation: "v_month_snapshot"
             referencedColumns: ["snapshot_id"]
           },
@@ -1109,6 +1236,7 @@ export type Database = {
           role_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           billable_seconds?: number
           first_seen_at?: string
@@ -1168,6 +1296,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           key: string
@@ -1189,6 +1318,7 @@ export type Database = {
           tool: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           app_role: string
           scope: string
@@ -1210,6 +1340,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           key: string
@@ -1237,9 +1368,10 @@ export type Database = {
           snapshot_date: string
           started_at: string | null
           status: string
-          warnings: Json
+          warnings: NonNullable<Json>
           worklogs_written: number | null
         }
+        ComputedFields: never
         Insert: {
           capacity_written?: number | null
           completed_at?: string | null
@@ -1252,7 +1384,7 @@ export type Database = {
           snapshot_date: string
           started_at?: string | null
           status?: string
-          warnings?: Json
+          warnings?: NonNullable<Json>
           worklogs_written?: number | null
         }
         Update: {
@@ -1267,7 +1399,7 @@ export type Database = {
           snapshot_date?: string
           started_at?: string | null
           status?: string
-          warnings?: Json
+          warnings?: NonNullable<Json>
           worklogs_written?: number | null
         }
         Relationships: []
@@ -1280,6 +1412,7 @@ export type Database = {
           sync_log_id: string | null
           taken_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -1316,6 +1449,7 @@ export type Database = {
           pto_basis: string | null
           pto_hours: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       mv_person_project_month: {
@@ -1334,6 +1468,18 @@ export type Database = {
           reserved_hours: number | null
           role_id: string | null
         }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_current_snapshot: {
+        Row: {
+          created_at: string | null
+          period_month: string | null
+          snapshot_day: string | null
+          snapshot_id: string | null
+          taken_at: string | null
+        }
+        ComputedFields: never
         Relationships: []
       }
       v_dashboard_month_options: {
@@ -1342,6 +1488,7 @@ export type Database = {
           snapshot_id: string | null
           sync_created_at: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_fragmentation_month: {
@@ -1361,6 +1508,7 @@ export type Database = {
           support_projects: string[] | null
           total_count: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "fact_fragmentation_person_id_fkey"
@@ -1385,6 +1533,7 @@ export type Database = {
           snapshot_id: string | null
           taken_at: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_person_month: {
@@ -1414,6 +1563,7 @@ export type Database = {
           zone_id: string | null
           zone_key: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_project_delivery_totals: {
@@ -1422,6 +1572,7 @@ export type Database = {
           lifetime_logged_hours: number | null
           project_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "fact_worklogs_project_id_fkey"
@@ -1457,6 +1608,7 @@ export type Database = {
           status: string | null
           target_release_date: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "dim_project_project_type_fkey"
@@ -1482,6 +1634,7 @@ export type Database = {
           role_key: string | null
           role_label: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "fact_demand_issue_id_fkey"
@@ -1506,9 +1659,68 @@ export type Database = {
           },
         ]
       }
+      v_training_month: {
+        Row: {
+          first_log_date: string | null
+          is_contractor: boolean | null
+          is_month_role: boolean | null
+          issue_id: string | null
+          last_log_date: string | null
+          log_days: number | null
+          logged_hours: number | null
+          month_date: string | null
+          person_id: string | null
+          role_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "fact_issue_worklogs_issue_id_fkey"
+            columns: ["issue_id"]
+            isOneToOne: false
+            referencedRelation: "dim_issue"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fact_issue_worklogs_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "dim_person"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_training_version: {
+        Row: {
+          issue_rows: number | null
+          synced_at: string | null
+          worklog_rows: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
-      refresh_kpi_views: { Args: never; Returns: undefined }
+      hook_restrict_signup_to_mira: { Args: { event: Json }; Returns: Json }
+      log_mcp_call: {
+        Args: {
+          p_app_role: string
+          p_args: Json
+          p_cache_hit: boolean
+          p_client_id: string
+          p_duration_ms: number
+          p_email: string
+          p_error: string
+          p_row_count: number
+          p_tool: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      refresh_kpi_views: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       resolve_capacity_snapshot_for_month: {
         Args: { p_month: string }
         Returns: string

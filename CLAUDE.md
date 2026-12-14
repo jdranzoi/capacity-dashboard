@@ -132,9 +132,11 @@ Write access: `audit_log` only (one row per `/api/chat` call).
 | Training year (`/projects/training-year`) | `dim_issue`, `fact_issue_worklogs`, `dim_person`, `dim_role` | All years with hours; same-period KPIs, role charts, and table; version/area charts vs prior year; month, role, version and component slices |
 | Project activity (`/projects/activity`) | `fact_month_projects`, `dim_project` | Month; optional type; project key opens Overview detail panel |
 
-**Latest snapshot pattern:** For current-state views, always resolve the latest `snapshot_id` from
-`sync_snapshot` first (ordered by `created_at DESC`, limit 1), then join fact tables on that ID.
-Never hard-code a snapshot ID.
+**Current snapshot pattern:** For current-state views, resolve the `snapshot_id` from `v_current_snapshot`
+(`getLatestSyncSnapshot`), then join fact tables on that ID. It is the latest present-day sync (D-037): a
+re-sync of a past month writes a newer snapshot that must not stand in for the present, so never order
+`sync_snapshot` by date yourself. Per-month views use the month's canonical snapshot (`v_month_snapshot`,
+`v_dashboard_month_options`). Never hard-code a snapshot ID.
 
 ### Overview page (`/`) — weekly metrics (implementation contract)
 
@@ -397,7 +399,7 @@ Contracts this repo consumes:
 - Do not add API keys or secrets to any file that could be committed
 - Do not make external API calls from client components
 - Do not add agent reasoning logic to the dashboard — keep it as a thin consumer
-- Do not hard-code `snapshot_id` values — always resolve the latest from `sync_snapshot`
+- Do not hard-code `snapshot_id` values — resolve the current one from `v_current_snapshot`
 - Do not use Clerk — authentication is Supabase Auth with Google OAuth (D-018)
 - Do not write context or documents in any language other than English
 - Avoid usage of emojis

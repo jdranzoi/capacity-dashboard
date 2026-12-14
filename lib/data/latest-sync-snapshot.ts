@@ -8,19 +8,21 @@ export type LatestSyncSnapshot = {
   createdAt: string
 }
 
+/**
+ * The current snapshot (D-037): the latest present-day sync. A re-sync of a past
+ * month writes a newer snapshot that never stands in for the present.
+ */
 async function queryLatestSyncSnapshot(): Promise<LatestSyncSnapshot | null> {
   const supabase = createServiceClientCached()
   const { data, error } = await supabase
-    .from('sync_snapshot')
-    .select('id, taken_at')
-    .order('taken_at', { ascending: false })
-    .limit(1)
+    .from('v_current_snapshot')
+    .select('snapshot_id, taken_at')
     .maybeSingle()
 
-  if (error || !data) return null
+  if (error || !data?.snapshot_id || !data.taken_at) return null
   return {
-    id: data.id as string,
-    createdAt: data.taken_at as string,
+    id: data.snapshot_id,
+    createdAt: data.taken_at,
   }
 }
 
@@ -31,7 +33,7 @@ export async function getLatestSyncSnapshotLive(): Promise<LatestSyncSnapshot | 
   return queryLatestSyncSnapshot()
 }
 
-/** Most recent `sync_snapshot` row — anchor for snapshot fact tables and the sync badge. */
+/** Current snapshot (`v_current_snapshot`) — anchor for snapshot fact tables and the sync badge. */
 export async function getLatestSyncSnapshot(): Promise<LatestSyncSnapshot | null> {
   'use cache'
   cacheLife('minutes')
